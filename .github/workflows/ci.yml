@@ -28,4 +28,5 @@ jobs:
         with:
           toolchain: 1.97.0
       - run: brew install jq
+      - run: security unlock-keychain -p "" ~/Library/Keychains/login.keychain
       - run: bash scripts/e2e-fixture.sh
