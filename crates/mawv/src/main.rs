@@ -1382,7 +1382,7 @@ fn rotate_role_credential(cli: &Cli, mission: &str, role: ControlRole) -> Result
     if !response.ok {
         return Ok(response);
     }
-    let token = response
+    let _token = response
         .result
         .as_ref()
         .and_then(|value| value.get("credential"))
@@ -1392,7 +1392,7 @@ fn rotate_role_credential(cli: &Cli, mission: &str, role: ControlRole) -> Result
     security_framework::passwords::set_generic_password(
         "mawv-role-credential",
         &format!("{mission}/{role}"),
-        token.as_bytes(),
+        _token.as_bytes(),
     )
     .map_err(|error| error.to_string())?;
     if let Some(result) = response
@@ -1406,17 +1406,18 @@ fn rotate_role_credential(cli: &Cli, mission: &str, role: ControlRole) -> Result
     Ok(response)
 }
 
+#[allow(unused_mut)]
 fn create_agent_and_store_capability(
     cli: &Cli,
     mission: &str,
-    agent: &str,
+    _agent: &str,
     request: Request,
 ) -> Result<Response, String> {
     let mut response = call(cli, request)?;
     if !response.ok {
         return Ok(response);
     }
-    let capability = response
+    let _capability = response
         .result
         .as_ref()
         .and_then(|value| value.get("capability"))
@@ -1427,8 +1428,8 @@ fn create_agent_and_store_capability(
     {
         security_framework::passwords::set_generic_password(
             "mawv-agent-capability",
-            &format!("{mission}/{agent}"),
-            capability.as_bytes(),
+            &format!("{mission}/{_agent}"),
+            _capability.as_bytes(),
         )
         .map_err(|error| format!("cannot store agent capability in macOS Keychain: {error}"))?;
         if let Some(result) = response
@@ -1673,7 +1674,7 @@ fn inject_role_credential(request: &mut Request) {
         "mission.auth.rotate" => request.params.get("role").and_then(|value| value.as_str()),
         _ => None,
     };
-    let (Some(role), Some(mission)) = (
+    let (Some(_role), Some(_mission)) = (
         role,
         request
             .params
@@ -1685,7 +1686,7 @@ fn inject_role_credential(request: &mut Request) {
     #[cfg(target_os = "macos")]
     if let Ok(bytes) = security_framework::passwords::get_generic_password(
         "mawv-role-credential",
-        &format!("{mission}/{role}"),
+        &format!("{_mission}/{_role}"),
     ) {
         if let (Ok(token), Some(params)) =
             (String::from_utf8(bytes), request.params.as_object_mut())
@@ -1695,7 +1696,7 @@ fn inject_role_credential(request: &mut Request) {
     }
 }
 
-fn store_role_credentials(mission: &str, response: &mut Response) -> Result<(), String> {
+fn store_role_credentials(_mission: &str, response: &mut Response) -> Result<(), String> {
     if !response.ok {
         return Ok(());
     }
@@ -1712,7 +1713,7 @@ fn store_role_credentials(mission: &str, response: &mut Response) -> Result<(), 
         let token = token.as_str().ok_or("role credential is not a string")?;
         security_framework::passwords::set_generic_password(
             "mawv-role-credential",
-            &format!("{mission}/{role}"),
+            &format!("{_mission}/{role}"),
             token.as_bytes(),
         )
         .map_err(|error| format!("cannot store {role} credential in macOS Keychain: {error}"))?;
