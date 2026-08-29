@@ -28,4 +28,8 @@ jobs:
         with:
           toolchain: 1.97.0
       - run: brew install jq
+      - run: security unlock-keychain -p "${KEYCHAIN_PASSWORD:-}" ~/Library/Keychains/login.keychain
+        continue-on-error: true
+        env:
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
       - run: bash scripts/e2e-fixture.sh
