@@ -1,0 +1,4 @@
+/target/
+/.mawv-state/
+*.swp
+.DS_Store

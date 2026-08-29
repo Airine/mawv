@@ -1,0 +1,11 @@
+{
+  "name": "mawv-pnpm-fullstack-fixture",
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "build": "node scripts/validate.mjs build",
+    "typecheck": "node scripts/validate.mjs typecheck",
+    "test:contracts": "node scripts/validate.mjs contract",
+    "test:smoke": "node scripts/validate.mjs smoke"
+  }
+}

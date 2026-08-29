@@ -1,0 +1,60 @@
+[control]
+role_auth = "trusted_local"
+
+[runtime]
+start = "pnpm dev"
+stop = "pnpm dev:stop"
+health = "curl --fail --silent http://127.0.0.1:3000/health"
+restart_on = ["apps/api/**", "packages/config/**"]
+
+[[runtime.endpoints]]
+name = "web"
+scheme = "http"
+port = 3000
+path = "/"
+
+[[validation]]
+name = "build"
+kind = "build"
+command = "pnpm build"
+timeout_seconds = 300
+writable_cache_mounts = [".cache/build"]
+
+[[validation]]
+name = "typecheck"
+kind = "typecheck"
+command = "pnpm typecheck"
+timeout_seconds = 180
+
+[[validation]]
+name = "contracts"
+kind = "contract"
+command = "pnpm test:contracts"
+timeout_seconds = 180
+
+[[validation]]
+name = "smoke"
+kind = "smoke"
+command = "pnpm test:smoke"
+timeout_seconds = 120
+
+[sandbox]
+network = "shared"
+memory_mb = 4096
+cpu_percent = 200
+
+[[sandbox.credentials]]
+source = "/var/lib/mawv/credentials/npmrc"
+target = "/home/agent/.npmrc"
+read_only = true
+
+[scope]
+reserved_paths = [".git/**", ".mawv.toml", ".github/workflows/**"]
+
+[scope.shared_owners]
+"pnpm-lock.yaml" = "dependencies"
+"packages/contracts/**" = "contracts"
+
+[derived]
+lockfiles = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock"]
+migrations = ["**/migrations/**", "**/prisma/migrations/**"]

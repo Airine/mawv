@@ -1,0 +1,20 @@
+[Unit]
+Description=MAWV workspace-view daemon
+After=local-fs.target
+RequiresMountsFor=/var/lib/mawv
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/mawvd serve --state-dir /var/lib/mawv --socket /run/mawv/mawvd.sock
+Restart=on-failure
+RestartSec=1
+RuntimeDirectory=mawv
+RuntimeDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=no
+PrivateDevices=no
+Delegate=cpu memory pids
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_KILL CAP_SETUID CAP_SETGID CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MAWV 任务控制台 · 只读审计</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#audit">跳到审计时间线</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <div class="brand-text">
+      <strong>MAWV 任务控制台</strong>
+      <span>Multi-Agent Workspace View · 原理可视化与审计</span>
+    </div>
+    <span class="badge badge-readonly" title="本控制台不接受任何写操作">只读</span>
+  </div>
+  <div class="top-status">
+    <span class="pill" id="mission-pill" title="当前审计的 mission">mission · <b id="mission-name">连接中…</b></span>
+    <span class="pill" id="chain-pill" title="哈希链状态"><i class="dot dot-idle"></i>哈希链 · 未校验</span>
+    <label class="switch" for="auto-refresh">
+      <input type="checkbox" id="auto-refresh" checked>
+      <span class="switch-track" aria-hidden="true"></span>
+      自动刷新
+    </label>
+    <button type="button" class="btn btn-ghost" id="refresh-now">立即刷新</button>
+    <span class="last-sync">最后同步 <time id="last-sync">—</time></span>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 首屏：原理拓扑 + 动态状态 -->
+  <section class="topo-section" aria-labelledby="topo-title">
+    <div class="section-head">
+      <h1 id="topo-title">合成流水线 <span class="head-sub" id="topo-mission-sub">等待数据…</span></h1>
+      <p class="head-desc">MAWV 把多个 agent 的私有分支确定性地合成共享视图：基线不可变，upper 私有，一次只并入一个分支，门控通过后才切换唯一运行时。</p>
+    </div>
+    <div class="topo-scroll">
+      <div class="topo" id="topology" role="list" aria-label="mission 合成拓扑">
+        <div class="tnode" data-kind="baseline" role="listitem">
+          <span class="tnode-tag">01 · immutable baseline</span>
+          <strong>基线提交</strong>
+          <code class="hash" id="t-baseline">—</code>
+          <span class="tnode-note">任务钉死 · 永不回写</span>
+        </div>
+        <div class="tlink" aria-hidden="true"></div>
+        <div class="tnode" data-kind="agents" role="listitem">
+          <span class="tnode-tag">02 · 私有 agent upper</span>
+          <strong>沙箱工作区</strong>
+          <div class="chip-row" id="t-agents"><span class="chip chip-empty">等待 agent…</span></div>
+          <span class="tnode-note">OverlayFS · 宿主不挂入</span>
+        </div>
+        <div class="tlink" aria-hidden="true"></div>
+        <div class="tnode" data-kind="merge" role="listitem">
+          <span class="tnode-tag">03 · deterministic merge chain</span>
+          <strong>确定性合并链</strong>
+          <span class="tnode-stat" id="t-merge">—</span>
+          <span class="tnode-note">merge-tree · 成员 OID 固定</span>
+        </div>
+        <div class="tlink" aria-hidden="true"></div>
+        <div class="tnode" data-kind="candidate" role="listitem">
+          <span class="tnode-tag">04 · candidate snapshot</span>
+          <strong>候选视图快照</strong>
+          <code class="hash" id="t-candidate">—</code>
+          <span class="tnode-note" id="t-candidate-note">尚无候选</span>
+        </div>
+        <div class="tlink" aria-hidden="true"></div>
+        <div class="tnode" data-kind="gates" role="listitem">
+          <span class="tnode-tag">05 · 门控验证</span>
+          <strong>build · typecheck · contract · smoke</strong>
+          <div class="gate-row" id="t-gates">
+            <span class="gate gate-idle" data-gate="build">build</span>
+            <span class="gate gate-idle" data-gate="typecheck">typecheck</span>
+            <span class="gate gate-idle" data-gate="contract">contract</span>
+            <span class="gate gate-idle" data-gate="smoke">smoke</span>
+          </div>
+          <span class="tnode-note" id="t-gates-note">门控串行执行 · 全过才变绿</span>
+        </div>
+        <div class="tlink" aria-hidden="true"></div>
+        <div class="tnode" data-kind="runtime" role="listitem">
+          <span class="tnode-tag">06 · unique shared runtime</span>
+          <strong>唯一共享运行时</strong>
+          <span class="tnode-stat" id="t-runtime">—</span>
+          <div class="chip-row">
+            <span class="chip" id="t-green">green · —</span>
+            <span class="chip" id="t-final">final ref · —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ol class="principles" aria-label="关键原则">
+      <li><b>宿主不挂入</b><span>项目经 Git bundle 跨 VM 导入，主机工作区从不成为 agent 挂载点</span></li>
+      <li><b>lower 不可变</b><span>沙箱挂载基线树的只读快照，任何写入只落在私有 upper</span></li>
+      <li><b>每 agent 私有 upper</b><span>OverlayFS 独立可写层，越 scope 的写入被拒绝并记录</span></li>
+      <li><b>一次只加入一个分支</b><span>合并链逐步合成，每个视图固定成员 commit OID</span></li>
+      <li><b>冲突不手修</b><span>冲突只持久化记录，协调器从不人工修补内容</span></li>
+      <li><b>失败自动回滚</b><span>门控失败即恢复上一 active 目录，恢复失败标记 degraded</span></li>
+      <li><b>不改 main 不 push</b><span>finalize 仅写 refs/mawv/integrations/*，幂等且不触远端</span></li>
+    </ol>
+  </section>
+
+  <div class="layout">
+    <div class="col-main">
+      <section class="panel" aria-labelledby="mission-h">
+        <div class="panel-head"><h2 id="mission-h">Mission 概览</h2><span class="panel-hint" id="mission-hint"></span></div>
+        <div class="panel-body" id="mission-body" aria-live="polite">
+          <div class="state state-loading"><span class="spinner" aria-hidden="true"></span>正在加载 mission 状态…</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="agents-h">
+        <div class="panel-head"><h2 id="agents-h">Agents · 私有工作区</h2><span class="panel-hint" id="agents-count"></span></div>
+        <div class="panel-body" id="agents-body" aria-live="polite">
+          <div class="state state-loading"><span class="spinner" aria-hidden="true"></span>正在加载 agent…</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="views-h">
+        <div class="panel-head"><h2 id="views-h">视图与确定性合并链</h2><span class="panel-hint" id="views-count"></span></div>
+        <div class="panel-body" id="views-body" aria-live="polite">
+          <div class="state state-loading"><span class="spinner" aria-hidden="true"></span>正在加载视图…</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="acts-h">
+        <div class="panel-head"><h2 id="acts-h">激活与门控记录</h2><span class="panel-hint" id="acts-count"></span></div>
+        <div class="panel-body" id="acts-body" aria-live="polite">
+          <div class="state state-loading"><span class="spinner" aria-hidden="true"></span>正在加载激活记录…</div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-rail" id="audit">
+      <section class="panel chain-panel" aria-labelledby="chain-h">
+        <div class="panel-head">
+          <h2 id="chain-h">审计哈希链</h2>
+          <button type="button" class="btn" id="verify-btn">校验完整性</button>
+        </div>
+        <div class="panel-body">
+          <dl class="kv">
+            <div><dt>链头 hash</dt><dd><code class="hash hash-long" id="chain-head">—</code></dd></div>
+            <div><dt>已检查条目</dt><dd id="chain-checked">—</dd></div>
+            <div><dt>校验结果</dt><dd id="chain-verdict"><span class="muted">尚未校验</span></dd></div>
+          </dl>
+          <p class="panel-note">每条审计事件携带前一条的 SHA-256；校验会从头重算，并与同库独立链头锚比对以发现意外尾删。该锚不是外部公证。</p>
+          <div class="artifacts" id="chain-artifacts"></div>
+          <p class="panel-note panel-note-warning" id="artifact-note">Artifact 摘要仅代表本次读取到的当前内容（current_digest_only），不是“自创建以来未被篡改”的历史证明。</p>
+        </div>
+      </section>
+
+      <section class="panel timeline-panel" aria-labelledby="timeline-h">
+        <div class="panel-head">
+          <h2 id="timeline-h">审计时间线</h2>
+          <button type="button" class="btn" id="export-btn" title="导出完整审计 JSON">导出 JSON</button>
+        </div>
+        <div class="timeline-filters">
+          <label class="field">
+            <span>事件类型</span>
+            <select id="kind-filter">
+              <option value="">全部类型</option>
+            </select>
+          </label>
+          <label class="field field-grow">
+            <span>关键词（筛选已加载条目）</span>
+            <input type="search" id="keyword" placeholder="搜索摘要 / payload…" autocomplete="off">
+          </label>
+        </div>
+        <ol class="events" id="events" aria-live="polite">
+          <li class="state state-loading"><span class="spinner" aria-hidden="true"></span>正在加载审计事件…</li>
+        </ol>
+        <div class="timeline-foot">
+          <span id="events-meta" class="muted">—</span>
+          <button type="button" class="btn btn-ghost" id="load-more" disabled>加载更早的事件</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>本面板仅绑定 loopback、仅接受 GET/HEAD，所有数据经 <code>audit.*</code> 只读 RPC 获取；不包含任何修改 mission 的操作。静态资源内嵌于 mawv 二进制，无外部字体 / CDN。</p>
+</footer>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

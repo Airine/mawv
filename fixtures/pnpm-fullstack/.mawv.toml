@@ -1,0 +1,33 @@
+[[validation]]
+name = "build"
+kind = "build"
+command = "node scripts/validate.mjs build"
+timeout_seconds = 10
+
+[[validation]]
+name = "typecheck"
+kind = "typecheck"
+command = "node scripts/validate.mjs typecheck"
+timeout_seconds = 10
+
+[[validation]]
+name = "contracts"
+kind = "contract"
+command = "node scripts/validate.mjs contract"
+timeout_seconds = 10
+
+[[validation]]
+name = "smoke"
+kind = "smoke"
+command = "node scripts/validate.mjs smoke"
+timeout_seconds = 10
+
+[scope]
+reserved_paths = [".mawv.toml", "scripts/**"]
+
+[scope.shared_owners]
+"packages/contracts/**" = "contracts"
+
+[derived]
+lockfiles = ["pnpm-lock.yaml"]
+migrations = ["**/migrations/**"]

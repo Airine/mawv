@@ -1,0 +1,208 @@
+{
+  "schema": "mawv.real-project-trials.v1",
+  "generated_at": 1787975829,
+  "environment": {
+    "machine": "mawv",
+    "os": "Linux 7.0.14-orbstack-00380-ga7e0a2dc9535 aarch64 GNU/Linux",
+    "git": "git version 2.43.0",
+    "filesystem": "btrfs"
+  },
+  "projects": [
+    {
+      "name": "herdr-web",
+      "path": "/Users/aaron/Documents/herdr-web",
+      "status": "passed",
+      "language_profile": "package.json",
+      "original_head": "b3cd74850c9c55558a55af5d63730332a4771570",
+      "original_branch": "main",
+      "original_status_sha256": "bbd12cd9050b8c0869a0141ceb8253e2dfab6012a32c258bb6341bfed30f170c",
+      "tracked_files": 209,
+      "source_mode": "archived_head_snapshot",
+      "lockfile": "app/package-lock.json",
+      "host_unchanged": true,
+      "scope_violation_rejected_without_ref_move": true,
+      "derived_layer_required": true,
+      "clean_proposals": 3,
+      "merge_conflicts": 0,
+      "validation_commands": [
+        "node --check bridge/src/herdr-wire.js && test -f app/package.json",
+        "test -f package.json"
+      ],
+      "timings_ms": {
+        "project_import": 893.257125,
+        "agent_create": {
+          "alpha": 103.336166,
+          "beta": 66.444333,
+          "dependencies": 67.34075
+        },
+        "sandbox_attach": {
+          "alpha": 48.947584,
+          "beta": 43.874458
+        },
+        "checkpoint": {
+          "alpha": 72.89275,
+          "beta": 75.557083,
+          "dependencies": 96.102417
+        },
+        "compose": {
+          "alpha": 52.542791,
+          "beta": 66.724708,
+          "dependencies": 59.725792
+        },
+        "activation_total": {
+          "alpha": 457.130333,
+          "beta": 278.614084,
+          "dependencies_blocked": 35.323708
+        },
+        "activation_phases": {
+          "alpha": {
+            "runtime_delta": 0.04675,
+            "runtime_prepare": 10.523352999999998,
+            "snapshot": 171.669226
+          },
+          "beta": {
+            "runtime_backup": 8.849786,
+            "runtime_delta": 4.703619,
+            "runtime_prepare": 6.342228,
+            "snapshot": 27.840136
+          }
+        }
+      },
+      "green_view": "57ef983949f4f166996fc56b49b6b8019362c09bf2289c617d5b606cbd2acc86",
+      "final_reference": "refs/mawv/integrations/trial-herdr-web-1787975785-0",
+      "project_id": "099fcdde-2c72-471d-bb08-f3d1a52a16c2",
+      "mission_id": "1d23193e-a6af-42ac-b36e-78774f43f985"
+    },
+    {
+      "name": "nerva-fs",
+      "path": "/Users/aaron/Documents/nerva-fs",
+      "status": "passed",
+      "language_profile": "go.mod",
+      "original_head": "9201e976042e9eb0a0515d554b205079123b142c",
+      "original_branch": "integration/local-wip",
+      "original_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_files": 218,
+      "source_mode": "archived_head_snapshot",
+      "lockfile": "go.sum",
+      "host_unchanged": true,
+      "scope_violation_rejected_without_ref_move": true,
+      "derived_layer_required": true,
+      "clean_proposals": 3,
+      "merge_conflicts": 0,
+      "validation_commands": [
+        "grep -q '^module ' go.mod && test -d cmd && test -d pkg",
+        "test -f go.mod"
+      ],
+      "timings_ms": {
+        "project_import": 297.821667,
+        "agent_create": {
+          "alpha": 68.957875,
+          "beta": 90.599916,
+          "dependencies": 76.546167
+        },
+        "sandbox_attach": {
+          "alpha": 73.554333,
+          "beta": 56.304583
+        },
+        "checkpoint": {
+          "alpha": 70.654792,
+          "beta": 65.423042,
+          "dependencies": 64.081291
+        },
+        "compose": {
+          "alpha": 53.623334,
+          "beta": 53.732,
+          "dependencies": 57.475875
+        },
+        "activation_total": {
+          "alpha": 248.036375,
+          "beta": 247.9305,
+          "dependencies_blocked": 33.55475
+        },
+        "activation_phases": {
+          "alpha": {
+            "runtime_delta": 0.034458,
+            "runtime_prepare": 9.722861,
+            "snapshot": 36.196093
+          },
+          "beta": {
+            "runtime_backup": 7.187469,
+            "runtime_delta": 5.59836,
+            "runtime_prepare": 6.874888,
+            "snapshot": 33.262206
+          }
+        }
+      },
+      "green_view": "3bbf76a794c08b8639c1459ae6529d4381b6da717597836ebc81023d434b7fde",
+      "final_reference": "refs/mawv/integrations/trial-nerva-fs-1787975790-1",
+      "project_id": "f5bca1d8-c433-47aa-bf40-bed6fc107191",
+      "mission_id": "a5a9dc2f-18d2-41f2-83a2-416d7bc11c00"
+    },
+    {
+      "name": "orca-quant",
+      "path": "/Users/aaron/Documents/orca-quant",
+      "status": "passed",
+      "language_profile": "package.json",
+      "original_head": "5e405305b99b33c2fe282fd97a005b41a520293e",
+      "original_branch": "main",
+      "original_status_sha256": "e9558de0858dadf9c1070b2c34c1039c062201b24018c31039c04867fe5f1d6a",
+      "tracked_files": 13469,
+      "source_mode": "archived_head_snapshot",
+      "lockfile": "pnpm-lock.yaml",
+      "host_unchanged": true,
+      "scope_violation_rejected_without_ref_move": true,
+      "derived_layer_required": true,
+      "clean_proposals": 3,
+      "merge_conflicts": 0,
+      "validation_commands": [
+        "node --check .github/scripts/check-root-directory-entries.mjs && test -d src",
+        "test -f package.json"
+      ],
+      "timings_ms": {
+        "project_import": 11427.771083,
+        "agent_create": {
+          "alpha": 66.5755,
+          "beta": 73.851791,
+          "dependencies": 62.658959
+        },
+        "sandbox_attach": {
+          "alpha": 52.256959,
+          "beta": 45.081292
+        },
+        "checkpoint": {
+          "alpha": 521.9475,
+          "beta": 531.386916,
+          "dependencies": 771.284292
+        },
+        "compose": {
+          "alpha": 56.651417,
+          "beta": 52.453625,
+          "dependencies": 58.983042
+        },
+        "activation_total": {
+          "alpha": 1331.904834,
+          "beta": 1622.581375,
+          "dependencies_blocked": 35.199125
+        },
+        "activation_phases": {
+          "alpha": {
+            "runtime_delta": 0.031333,
+            "runtime_prepare": 227.890117,
+            "snapshot": 273.729779
+          },
+          "beta": {
+            "runtime_backup": 241.663852,
+            "runtime_delta": 166.922357,
+            "runtime_prepare": 205.887464,
+            "snapshot": 179.537396
+          }
+        }
+      },
+      "green_view": "a6d4de20f3c172f972a63d9a55b38c893aa2dd674f975325e4de9e247ef7e6c7",
+      "final_reference": "refs/mawv/integrations/trial-orca-quant-1787975809-2",
+      "project_id": "5183de02-e8f0-43de-a3d8-923c7148baad",
+      "mission_id": "94f2a60e-6910-42bf-8635-0291e1b71210"
+    }
+  ],
+  "passed": true
+}

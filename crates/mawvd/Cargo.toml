@@ -1,0 +1,15 @@
+[package]
+name = "mawvd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "mawvd"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+mawv-core = { path = "../mawv-core" }
+serde_json.workspace = true

@@ -1,0 +1,72 @@
+id = "mawv.workspace-view"
+name = "MAWV Workspace View"
+version = "0.1.0"
+min_herdr_version = "0.8.0"
+description = "Control MAWV missions, agents, integration views, and runtime gates"
+platforms = ["macos"]
+
+[[actions]]
+id = "mission-start"
+title = "MAWV: start mission"
+contexts = ["workspace"]
+command = ["mawv", "herdr", "dispatch", "mission-start"]
+
+[[actions]]
+id = "agent-create"
+title = "MAWV: create agent"
+contexts = ["workspace", "pane"]
+command = ["mawv", "herdr", "dispatch", "agent-create"]
+
+[[actions]]
+id = "checkpoint"
+title = "MAWV: checkpoint agent"
+contexts = ["pane"]
+command = ["mawv", "herdr", "dispatch", "checkpoint"]
+
+[[actions]]
+id = "compose-activate"
+title = "MAWV: compose and activate"
+contexts = ["workspace", "pane"]
+command = ["mawv", "herdr", "dispatch", "compose-activate"]
+
+[[actions]]
+id = "refresh"
+title = "MAWV: refresh agent"
+contexts = ["pane"]
+command = ["mawv", "herdr", "dispatch", "refresh"]
+
+[[actions]]
+id = "status"
+title = "MAWV: mission status"
+contexts = ["workspace", "pane"]
+command = ["mawv", "herdr", "dispatch", "status"]
+
+[[actions]]
+id = "finalize"
+title = "MAWV: finalize mission"
+contexts = ["workspace"]
+command = ["mawv", "herdr", "dispatch", "finalize"]
+
+[[panes]]
+id = "coordinator"
+title = "MAWV Coordinator"
+placement = "tab"
+command = ["mawv", "herdr", "pane", "coordinator"]
+
+[[panes]]
+id = "ops"
+title = "MAWV Ops"
+placement = "tab"
+command = ["mawv", "herdr", "pane", "ops"]
+
+[[panes]]
+id = "agent"
+title = "MAWV Agent"
+placement = "tab"
+command = ["mawv", "herdr", "pane", "agent"]
+
+[[panes]]
+id = "runtime"
+title = "MAWV Runtime"
+placement = "tab"
+command = ["mawv", "herdr", "pane", "runtime"]

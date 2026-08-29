@@ -1,0 +1,1 @@
+{"protocol":"mawv.v1","request_id":"eee4b3a3-3b81-4cf2-9a78-2cc74a37d0d3","ok":true,"result":{"changed_paths":["README.md","crates/mawv/src/main.rs","docs/audit-console.md"],"new_commit":"08180060e0ef22af07eeadccadaee8ee8f27911f","old_commit":"671d243e45658da301bee23e90aafc33be2a2cc2","tree":"30c896a3d315a1b8f94ea268eccb8e369ec48ef0","unchanged":false}}

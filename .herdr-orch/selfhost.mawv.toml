@@ -1,0 +1,41 @@
+[runtime]
+health = "test -f Cargo.toml"
+restart_on = ["crates/mawv-core/**", "crates/mawv/**"]
+
+[[validation]]
+name = "build"
+kind = "build"
+command = "CARGO_TARGET_DIR=/var/lib/mawv/runtime-cache/selfhost-target /root/.cargo/bin/cargo build --workspace --locked"
+timeout_seconds = 600
+
+[[validation]]
+name = "typecheck"
+kind = "typecheck"
+command = "CARGO_TARGET_DIR=/var/lib/mawv/runtime-cache/selfhost-target /root/.cargo/bin/cargo clippy --workspace --all-targets --locked -- -D warnings"
+timeout_seconds = 600
+
+[[validation]]
+name = "contracts"
+kind = "contract"
+command = "CARGO_TARGET_DIR=/var/lib/mawv/runtime-cache/selfhost-target /root/.cargo/bin/cargo test -p mawv-core --locked"
+timeout_seconds = 600
+
+[[validation]]
+name = "smoke"
+kind = "smoke"
+command = "CARGO_TARGET_DIR=/var/lib/mawv/runtime-cache/selfhost-target /root/.cargo/bin/cargo test --workspace --locked"
+timeout_seconds = 600
+
+[sandbox]
+network = "shared"
+memory_mb = 4096
+cpu_percent = 200
+
+[scope]
+reserved_paths = [".git/**", ".mawv.toml", ".herdr-orch/**", "target/**"]
+
+[scope.shared_owners]
+
+[derived]
+lockfiles = []
+migrations = []

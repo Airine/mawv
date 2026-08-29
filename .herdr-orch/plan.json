@@ -1,0 +1,86 @@
+{
+  "objective": "自举实现 MAWV 原理可视化与只读后台审计：展示 mission/agent/view/runtime/gate 拓扑，提供可筛选、可导出、可验证哈希链的审计 API 与本地控制台。",
+  "executionMode": "parallel",
+  "workers": [
+    {
+      "workerId": "audit-author",
+      "role": "author",
+      "model": "kimi-coding/k3",
+      "thinking": "high",
+      "objective": "实现 SQLite 审计哈希链、任务级查询/摘要/校验/导出模型及 RPC。",
+      "ownedPaths": [
+        "crates/mawv-core/src/audit.rs",
+        "crates/mawv-core/src/git.rs",
+        "crates/mawv-core/src/state.rs",
+        "crates/mawv-core/src/service.rs",
+        "crates/mawv-core/src/model.rs",
+        "crates/mawv-core/src/lib.rs",
+        "crates/mawv-core/tests/audit.rs"
+      ],
+      "forbiddenPaths": [
+        "crates/mawv/src/**",
+        "crates/mawv/assets/**",
+        "docs/**",
+        "README.md",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "acceptance": [
+        "旧数据库自动迁移并回填可复算的 SHA-256 前向哈希链",
+        "LFS 检测只接受完整 pointer 结构，不因源码中出现规范 URL 而误报",
+        "audit.snapshot/events/verify/export RPC 支持 mission 过滤和稳定排序",
+        "审计 API 不执行状态变更",
+        "cargo test -p mawv-core --test audit 通过"
+      ]
+    },
+    {
+      "workerId": "visual-author",
+      "role": "author",
+      "model": "kimi-coding/k3",
+      "thinking": "high",
+      "objective": "实现无构建依赖的本地只读 Web 控制台和 MAWV 原理/动态拓扑/审计时间线界面。",
+      "ownedPaths": [
+        "crates/mawv/src/console.rs",
+        "crates/mawv/assets/**"
+      ],
+      "forbiddenPaths": [
+        "crates/mawv-core/**",
+        "crates/mawv/src/main.rs",
+        "crates/mawv/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "README.md",
+        "docs/**"
+      ],
+      "acceptance": [
+        "仅绑定 loopback 且仅接受 GET/HEAD",
+        "静态资源嵌入 Rust 二进制、无需 Node 构建链",
+        "展示原理流程图、实时 mission topology、gate/runtime 状态与审计筛选/导出/校验",
+        "接口通过回调适配 RPC，console.rs 单元测试通过"
+      ]
+    },
+    {
+      "workerId": "risk-reviewer",
+      "role": "reviewer",
+      "model": "openrouter/openai/gpt-5.5",
+      "thinking": "high",
+      "objective": "在作者完成后只读审查安全边界、审计完整性、可视化准确性和测试缺口。",
+      "ownedPaths": [],
+      "forbiddenPaths": ["**/*"],
+      "acceptance": [
+        "按严重度给出带文件行号的发现",
+        "确认 loopback/read-only/hash-chain 的边界",
+        "不得修改文件"
+      ]
+    }
+  ],
+  "leadOwnedPaths": [
+    "crates/mawv/src/main.rs",
+    "crates/mawv/Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "docs/**",
+    ".herdr-orch/**"
+  ],
+  "integrationOrder": ["audit-author", "visual-author", "coordinator", "risk-reviewer"]
+}
